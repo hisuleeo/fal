@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bibliyomansi - Kitap Falı</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'mystic': ['Cinzel', 'serif'],
+                        'body': ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        'void': '#0f0c29',
+                        'mystic-purple': '#302b63',
+                        'gold': '#ffd700',
+                    },
+                    animation: {
+                        'glow': 'glow 3s ease-in-out infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                        'fade-in': 'fadeIn 0.5s ease-in-out',
+                        'fade-in-up': 'fadeInUp 0.5s ease-in-out',
+                        'spin-slow': 'spin 3s linear infinite',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background: linear-gradient(to bottom, #0f0c29, #302b63, #24243e);
+            min-height: 100vh;
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+        @keyframes glow {
+            0%, 100% { text-shadow: 0 0 10px rgba(255, 215, 0, 0.5); }
+            50% { text-shadow: 0 0 20px rgba(255, 215, 0, 0.8), 0 0 30px rgba(255, 0, 255, 0.4); }
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .mystic-glow {
+            animation: glow 3s ease-in-out infinite;
+        }
+        /* Scrollbar gizleme */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0f0c29; }
+        ::-webkit-scrollbar-thumb { background: #302b63; border-radius: 4px; }
+    </style>
+</head>
+<body class="text-slate-200 font-body flex flex-col items-center justify-center p-4 relative overflow-hidden">
+
+    <div class="absolute top-0 left-0 w-full h-full overflow-hidden -z-10">
+        <div class="absolute top-10 left-10 w-72 h-72 bg-purple-600 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-float"></div>
+        <div class="absolute bottom-10 right-10 w-72 h-72 bg-indigo-600 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-float" style="animation-delay: 2s"></div>
+    </div>
+
+    <div class="absolute top-4 right-4 z-50">
+        <button onclick="toggleSettings()" class="text-slate-400 hover:text-gold transition-colors">
+            <i class="fa-solid fa-gear text-2xl"></i>
+        </button>
+        <div id="settingsPanel" class="hidden absolute right-0 mt-2 w-80 glass-panel p-4 rounded-lg z-50">
+            <h3 class="font-mystic text-gold mb-2">Ayarlar</h3>
+            <label class="text-xs text-slate-400">OpenAI API Key</label>
+            <input type="password" id="apiKeyInput" placeholder="sk-proj-..." class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm text-white mb-2 focus:border-gold outline-none">
+            <button onclick="saveApiKey()" class="w-full bg-gold text-void font-bold py-1 rounded hover:bg-yellow-500 transition">Kaydet</button>
+            <p class="text-[10px] text-slate-500 mt-2">*Tarayıcınızda saklanır.</p>
+        </div>
+    </div>
+
+    <main class="w-full max-w-2xl glass-panel rounded-2xl p-8 relative min-h-[500px] flex flex-col items-center justify-center text-center border-t border-slate-600/30">
+        
+        <h1 class="font-mystic text-4xl md:text-5xl text-gold mb-2 tracking-widest mystic-glow">BİBLİYOMANSİ</h1>
+        <p class="text-purple-300 text-sm mb-12 italic opacity-80">"Cevaplar satırların arasında gizlidir..."</p>
+
+        <div id="step1" class="step-container w-full transition-all duration-500">
+            <div class="mb-8">
+                <i class="fa-solid fa-book-open text-6xl text-slate-500 mb-4"></i>
+                <h2 class="text-2xl font-bold mb-4">İlk Sayfayı Seç</h2>
+                <p class="text-slate-400 mb-8">Eline bir kitap al ve ilk sayfayı seç. Hazır olduğunda butona bas.</p>
+            </div>
+            <button onclick="startRandomTimer('step1', 'step2', 'İLK SAYFA!')" class="group relative px-8 py-4 bg-transparent border border-purple-500 text-purple-300 font-mystic text-xl tracking-wider hover:bg-purple-500/20 hover:text-white transition-all rounded-full overflow-hidden">
+                <span class="relative z-10">BAŞLA</span>
+                <div class="absolute inset-0 h-full w-full scale-0 rounded-full transition-all duration-300 group-hover:scale-100 group-hover:bg-purple-500/10"></div>
+            </button>
+        </div>
+
+        <div id="step2" class="step-container w-full hidden transition-all duration-500">
+            <div class="mb-8">
+                <i class="fa-solid fa-bookmark text-6xl text-slate-500 mb-4"></i>
+                <h2 class="text-2xl font-bold mb-4">İkinci Sayfayı Seç</h2>
+                <p class="text-slate-400 mb-8">Kitabın ilk sayfasından bir sayfaya daha geç. Hazır olduğunda butona bas.</p>
+            </div>
+            <button onclick="startRandomTimer('step2', 'step3', 'İKİNCİ SAYFA!')" class="px-8 py-4 bg-transparent border border-blue-500 text-blue-300 font-mystic text-xl tracking-wider hover:bg-blue-500/20 transition-all rounded-full">
+                DEVAM ET
+            </button>
+        </div>
+
+        <div id="step3" class="step-container w-full hidden transition-all duration-500">
+            <div class="mb-8">
+                <i class="fa-solid fa-hand-pointer text-6xl text-slate-500 mb-4 animate-pulse"></i>
+                <h2 class="text-2xl font-bold mb-4">Satırı Bul</h2>
+                <p class="text-slate-400 mb-8">Seçtiğin sayfada parmağını yukarıdan aşağıya gezdir. "ŞİMDİ" sesini bekle.</p>
+            </div>
+            <button onclick="startRandomTimer('step3', 'step4', 'SATIN SEÇ!')" class="px-8 py-4 bg-transparent border border-gold text-gold font-mystic text-xl tracking-wider hover:bg-gold/20 transition-all rounded-full">
+                GEZDİR
+            </button>
+        </div>
+
+        <div id="step4" class="step-container w-full hidden transition-all duration-500">
+            <div class="mb-8 relative">
+                <div id="micIcon" class="w-20 h-20 bg-red-500/20 rounded-full flex items-center justify-center mx-auto mb-4 transition-all duration-300">
+                    <i class="fa-solid fa-microphone text-4xl text-red-400"></i>
+                </div>
+                <h2 class="text-2xl font-bold mb-4">Cümleyi Oku</h2>
+                <p class="text-slate-400 mb-8">Parmağının durduğu cümleyi yüksek sesle ve net bir şekilde oku.</p>
+            </div>
+            <button onclick="startListening()" id="listenBtn" class="px-8 py-4 bg-red-600/80 text-white font-mystic text-xl tracking-wider hover:bg-red-500 shadow-[0_0_20px_rgba(220,38,38,0.5)] transition-all rounded-full">
+                DİNLEMEYİ BAŞLAT
+            </button>
+            <p id="transcriptionBox" class="mt-6 text-lg text-purple-200 italic min-h-[30px]"></p>
+        </div>
+
+        <div id="step5" class="step-container w-full hidden transition-all duration-500 text-left">
+            <div class="flex items-center justify-center mb-6">
+                <i class="fa-solid fa-stars text-gold text-2xl animate-spin-slow mr-2"></i>
+                <span class="font-mystic text-gold text-xl">KEHANET</span>
+            </div>
+            
+            <div id="loading" class="hidden text-center py-10">
+                <div class="inline-block w-12 h-12 border-4 border-purple-500 border-t-transparent rounded-full animate-spin"></div>
+                <p class="mt-4 text-purple-300 animate-pulse">Yıldızlar hizalanıyor...</p>
+            </div>
+
+            <div id="resultContent" class="prose prose-invert prose-p:text-slate-300 prose-headings:text-gold max-w-none bg-black/20 p-6 rounded-lg border border-purple-500/30 max-h-[60vh] overflow-y-auto shadow-inner">
+                </div>
+
+            <div class="text-center mt-8">
+                <button onclick="resetApp()" class="text-sm text-slate-500 hover:text-white underline decoration-dotted">
+                    Yeni Bir Fal Bak
+                </button>
+            </div>
+        </div>
+
+        <div id="overlayMessage" class="fixed inset-0 bg-black/90 z-[100] flex items-center justify-center hidden opacity-0 transition-opacity duration-300">
+            <h1 id="overlayText" class="font-mystic text-6xl md:text-9xl text-red-500 font-bold tracking-tighter scale-50 transition-transform duration-200">DUR!</h1>
+        </div>
+
+    </main>
+
+    <script>
+        // --- Yapılandırma ---
+        let apiKey = localStorage.getItem('openai_api_key') || '';
+        document.getElementById('apiKeyInput').value = apiKey;
+
+        // --- Yardımcı Fonksiyonlar ---
+        function toggleSettings() {
+            document.getElementById('settingsPanel').classList.toggle('hidden');
+        }
+
+        function saveApiKey() {
+            const key = document.getElementById('apiKeyInput').value;
+            if(key) {
+                localStorage.setItem('openai_api_key', key);
+                apiKey = key;
+                toggleSettings();
+                alert('Anahtar kaydedildi.');
+            }
+        }
+
+        function playSound(type) {
+            // Web Audio API ile ses üretme (Dosya gerektirmez)
+            const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+
+            if (type === 'tick') {
+                oscillator.type = 'sine';
+                oscillator.frequency.setValueAtTime(800, audioCtx.currentTime);
+                gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                oscillator.start();
+                oscillator.stop(audioCtx.currentTime + 0.1);
+            } else if (type === 'stop') {
+                // Dramatik bir "GONG" veya "DUR" sesi simülasyonu
+                oscillator.type = 'triangle';
+                oscillator.frequency.setValueAtTime(150, audioCtx.currentTime);
+                oscillator.frequency.exponentialRampToValueAtTime(40, audioCtx.currentTime + 1);
+                gainNode.gain.setValueAtTime(1, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 1);
+                oscillator.start();
+                oscillator.stop(audioCtx.currentTime + 1.5);
+            }
+        }
+
+        // --- Adım Mantığı ---
+        function switchStep(hideId, showId) {
+            document.getElementById(hideId).classList.add('hidden');
+            document.getElementById(showId).classList.remove('hidden');
+            document.getElementById(showId).classList.add('animate-fade-in');
+        }
+
+        function startRandomTimer(currentStepId, nextStepId, stopText) {
+            const btn = document.querySelector(`#${currentStepId} button`);
+            btn.disabled = true;
+            btn.classList.add('opacity-50', 'cursor-not-allowed');
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> BEKLE...';
+
+            // Rastgele süre: 3 ile 8 saniye arası
+            const duration = Math.floor(Math.random() * 5000) + 3000;
+            
+            // Arka plan gerilim sesi (tik tak)
+            let tickInterval = setInterval(() => playSound('tick'), 500);
+
+            setTimeout(() => {
+                clearInterval(tickInterval);
+                triggerStopEffect(stopText, () => {
+                    switchStep(currentStepId, nextStepId);
+                });
+            }, duration);
+        }
+
+        function triggerStopEffect(text, callback) {
+            const overlay = document.getElementById('overlayMessage');
+            const overlayText = document.getElementById('overlayText');
+            
+            overlayText.innerText = text;
+            overlay.classList.remove('hidden');
+            
+            // Animasyon için frame bekle
+            requestAnimationFrame(() => {
+                overlay.classList.remove('opacity-0');
+                overlayText.classList.remove('scale-50');
+                overlayText.classList.add('scale-100', 'animate-pulse');
+                playSound('stop'); // Yüksek ses
+            });
+
+            // 2 saniye sonra overlay'i kaldır ve sonraki adıma geç
+            setTimeout(() => {
+                overlay.classList.add('opacity-0');
+                setTimeout(() => {
+                    overlay.classList.add('hidden');
+                    callback();
+                }, 300);
+            }, 2000);
+        }
+
+        // --- Ses Tanıma (Web Speech API) ---
+        function startListening() {
+            if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+                alert("Tarayıcınız ses tanımayı desteklemiyor. Lütfen Chrome kullanın.");
+                return;
+            }
+
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            const recognition = new SpeechRecognition();
+            
+            recognition.lang = 'tr-TR';
+            recognition.interimResults = false;
+            recognition.maxAlternatives = 1;
+
+            const micIcon = document.getElementById('micIcon');
+            const listenBtn = document.getElementById('listenBtn');
+            const transcriptionBox = document.getElementById('transcriptionBox');
+
+            listenBtn.innerHTML = "DİNLİYOR...";
+            listenBtn.classList.add('animate-pulse', 'bg-red-700');
+            micIcon.classList.add('scale-110', 'shadow-[0_0_30px_rgba(255,0,0,0.6)]');
+            transcriptionBox.innerText = "";
+
+            recognition.start();
+
+            recognition.onresult = (event) => {
+                const speechResult = event.results[0][0].transcript;
+                transcriptionBox.innerText = `"${speechResult}"`;
+                
+                // Animasyonları durdur
+                micIcon.classList.remove('scale-110', 'shadow-[0_0_30px_rgba(255,0,0,0.6)]');
+                
+                // OpenAI'ye gönder
+                setTimeout(() => {
+                    askOracle(speechResult);
+                }, 1000);
+            };
+
+            recognition.onspeechend = () => {
+                recognition.stop();
+            };
+
+            recognition.onerror = (event) => {
+                listenBtn.innerHTML = "TEKRAR DENE";
+                listenBtn.classList.remove('animate-pulse', 'bg-red-700');
+                transcriptionBox.innerText = "Ses algılanamadı, tekrar deneyin.";
+            };
+        }
+
+        // --- Gemini Entegrasyonu ---
+        async function askOracle(text) {
+            if (!apiKey) {
+                alert("Lütfen önce sağ üstteki ayarlar bölümünden API Anahtarınızı girin.");
+                return;
+            }
+
+            switchStep('step4', 'step5');
+            document.getElementById('loading').classList.remove('hidden');
+            document.getElementById('resultContent').classList.add('hidden');
+
+            const prompt = `
+            Sen eski, bilge ve mistik bir kâhinsin. Bir bibliyomansi (kitap falı) seansı yapıyoruz.
+            Kullanıcı rastgele bir sayfadan şu cümleyi seçti: "${text}"
+            
+            Görevlerin:
+            1. Bu cümleyi asla motamot açıklama.
+            2. Bu cümleyi bir işaret, bir metafor olarak kabul et.
+            3. Kullanıcının ruh haline, geleceğine veya şu anki durumuna dair edebi, felsefi (tasavvufi veya Jungian) ve derin bir yorum yap.
+            4. Gizemli ama umut verici bir ton kullan.
+            5. Cevabın kısa ve vurucu olsun (maksimum 100 kelime).
+            `;
+
+            try {
+                const response = await fetch('https://api.openai.com/v1/chat/completions', {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${apiKey}`
+                    },
+                    body: JSON.stringify({
+                        model: 'gpt-4o-mini',
+                        messages: [{
+                            role: 'user',
+                            content: prompt
+                        }],
+                        max_tokens: 200
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (data.error) {
+                    throw new Error(data.error.message);
+                }
+
+                const resultText = data.choices[0].message.content;
+                
+                // Markdown'ı HTML'e çevir ve göster
+                const htmlContent = marked.parse(resultText);
+                
+                document.getElementById('loading').classList.add('hidden');
+                const resultDiv = document.getElementById('resultContent');
+                resultDiv.innerHTML = htmlContent;
+                resultDiv.classList.remove('hidden');
+                resultDiv.classList.add('animate-fade-in-up');
+
+            } catch (error) {
+                console.error(error);
+                document.getElementById('loading').classList.add('hidden');
+                document.getElementById('resultContent').innerHTML = `<p class="text-red-400">Yıldızlarla bağlantı koptu: ${error.message}</p>`;
+                document.getElementById('resultContent').classList.remove('hidden');
+            }
+        }
+
+        function resetApp() {
+            location.reload();
+        }
+
+    </script>
+</body>
+</html>
